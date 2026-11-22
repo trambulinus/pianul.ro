@@ -311,12 +311,17 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outlin
 .header-actions:is([data-hover], [data-touch-open], :has(:focus-visible)) .yt { --icon-scale: 1.28; }
 .header-action:focus-visible { outline-offset: -3px; }
 @media (max-width: 560px) {
-  :root:not([data-fit="3"]) .brand {
+  /* Center both branding rows in the space left of the controls. */
+  :root:not([data-fit="3"]) .plate > :is(.brand, .eyebrow) {
     justify-self: stretch;
-    justify-content: center;
     margin-inline-end: calc(var(--action-width) + var(--action-offset) + 6px);
     min-width: 0;
   }
+  :root:not([data-fit="3"]) .brand { justify-content: center; }
+  :root:not([data-fit="3"]) .eyebrow { white-space: nowrap; }
+}
+@media (max-width: 375px) {
+  :root:not([data-fit="3"]) .eyebrow { letter-spacing: 0.08em; }
 }
 @media (max-width: 440px) {
   .plate {
