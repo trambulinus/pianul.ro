@@ -250,59 +250,83 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outlin
   text-transform: uppercase;
   color: var(--muted);
 }
-/* Light/dark switch: a small half-filled circle in the top corner. It takes no room of its own. */
-.plate { position: relative; }
-.theme {
+/* Fixed slots keep the pointer over the same action as each button grows. */
+.plate {
+  position: relative;
+  --action-video-width: 48px;
+  --action-switch-width: 44px;
+  --action-gap: 3px;
+  --action-offset: -9px;
+  --action-width: calc(var(--action-video-width) + 2 * (var(--action-switch-width) + var(--action-gap)));
+}
+.header-actions {
   position: absolute;
-  top: 9px;
-  right: -6px;
-  width: 28px;
-  height: 28px;
+  z-index: 1;
+  top: 1px;
+  right: var(--action-offset);
+  display: grid;
+  grid-template-columns: var(--action-video-width) repeat(2, var(--action-switch-width));
+  grid-template-rows: 44px;
+  gap: var(--action-gap);
+  place-items: center;
+  touch-action: manipulation;
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.header-action {
   display: grid;
   place-items: center;
+  width: 27px;
+  height: 30px;
   padding: 0;
-  border: 0;
-  border-radius: 50%;
-  background: none;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  background: transparent;
   color: var(--muted);
-  opacity: 0.75;
+  text-decoration: none;
   cursor: pointer;
-  transition: transform 0.35s ease, opacity 0.2s;
+  transition: width 150ms ease, height 150ms ease, background-color 150ms ease, border-color 150ms ease;
 }
-.theme:hover { opacity: 1; }
-.theme svg { width: 15px; height: 15px; display: block; }
-.theme::after { content: ""; position: absolute; inset: -8px -8px -8px -2px; border-radius: 50%; } /* a finger-sized target */
-/* Language switch: two letters naming the other language, between the video link and the light/dark switch. */
-.lang {
-  position: absolute;
-  top: 9px;
-  right: 20px;
-  height: 28px;
-  padding: 0 2px;
-  border: 0;
-  background: none;
-  color: var(--muted);
-  font: 700 10px/1 var(--font-body);
-  letter-spacing: 0.06em;
-  opacity: 0.85;
-  cursor: pointer;
+.header-action.yt { width: 34px; }
+.header-action.lang { font: 700 10px/1 var(--font-body); letter-spacing: 0.06em; }
+.header-action svg { display: block; }
+.header-action :is(svg, .action-label) {
+  pointer-events: none;
+  transform: rotate(var(--icon-turn, 0deg)) scale(var(--icon-scale, 1));
+  transition: transform 150ms ease;
 }
-.lang:hover { opacity: 1; color: var(--text); }
-.lang::after { content: ""; position: absolute; inset: -8px -3px; }
-:root[data-theme="light"] .theme { transform: rotate(180deg); }
-/* YouTube link: the standard icon at its standard size, beside the switch. It takes no room of its own. */
-.yt {
-  position: absolute;
-  top: 13px;
-  right: 46px;
-  width: 28px;
-  height: 20px;
-  display: block;
-  transition: transform 0.15s, filter 0.2s;
+.yt svg { width: 28px; height: 20px; }
+.theme svg { width: 15px; height: 15px; }
+:root[data-theme="light"] .theme { --icon-turn: 180deg; }
+.header-actions:is([data-hover], [data-touch-open], :has(:focus-visible)) .header-action {
+  width: 100%;
+  height: 100%;
+  border-color: var(--fill-line);
+  background-color: var(--board-top);
+  box-shadow: 0 3px 8px -4px var(--shadow);
+  color: var(--text);
+  --icon-scale: 1.5;
 }
-.yt svg { width: 100%; height: 100%; display: block; }
-.yt:hover { filter: brightness(1.1); transform: scale(1.06); }
-.yt::after { content: ""; position: absolute; inset: -12px 0 -12px -10px; } /* a finger-sized target that stops short of the switch */
+.header-actions:is([data-hover], [data-touch-open], :has(:focus-visible)) .yt { --icon-scale: 1.28; }
+.header-action:focus-visible { outline-offset: -3px; }
+@media (max-width: 560px) {
+  :root:not([data-fit="3"]) .brand {
+    justify-self: stretch;
+    justify-content: center;
+    margin-inline-end: calc(var(--action-width) + var(--action-offset) + 6px);
+    min-width: 0;
+  }
+}
+@media (max-width: 440px) {
+  .plate {
+    --action-video-width: 44px;
+    --action-switch-width: 36px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .header-action, .header-action :is(svg, .action-label) { transition: none; }
+}
 h1 {
   margin: 0;
   min-width: 0;
@@ -522,9 +546,7 @@ h1 em { display: block; margin-top: 0.12em; font-style: italic; color: var(--acc
 :root:is([data-fit="2"], [data-fit="3"]) .plate { gap: 3px; }
 :root:is([data-fit="2"], [data-fit="3"]) .brand { font-size: clamp(26px, 1.6vw + 20px, 36px); }
 :root:is([data-fit="2"], [data-fit="3"]) .face { width: 40px; }
-:root:is([data-fit="2"], [data-fit="3"]) .theme { top: 6px; }
-:root:is([data-fit="2"], [data-fit="3"]) .yt { top: 10px; }
-:root:is([data-fit="2"], [data-fit="3"]) .lang { top: 6px; }
+:root[data-fit="2"] .header-actions { top: -2px; }
 :root:is([data-fit="2"], [data-fit="3"]) h1 { font-size: clamp(25px, 2.9vw + 12px, 50px); }
 :root:is([data-fit="2"], [data-fit="3"]) .lede { font-size: 15px; line-height: 1.5; }
 :root:is([data-fit="2"], [data-fit="3"]) .sheet { row-gap: 11px; }
@@ -533,21 +555,26 @@ h1 em { display: block; margin-top: 0.12em; font-style: italic; color: var(--acc
 :root:is([data-fit="2"], [data-fit="3"]) :is(h1, .lede, .cta) { padding-block: 10px; }
 :root:is([data-fit="2"], [data-fit="3"]) .cta-lead { font-size: 22px; }
 :root:is([data-fit="2"], [data-fit="3"]) .btn { min-height: 44px; }
-:root[data-fit="3"] .plate { display: flex; justify-content: center; align-items: center; gap: 7px; padding-right: 77px; }
+:root[data-fit="3"] .plate { display: flex; justify-content: center; align-items: center; gap: 7px; padding-right: calc(var(--action-width) + var(--action-offset) + 6px); }
 :root[data-fit="3"] .brand::before, :root[data-fit="3"] .brand::after { display: none; }
 :root[data-fit="3"] .copy { padding-top: 8px; }
 :root[data-fit="3"] .face { width: 31px; }
-:root[data-fit="3"] .theme { top: 50%; margin-top: -14px; }
-:root[data-fit="3"] .yt { top: 50%; margin-top: -10px; }
-:root[data-fit="3"] .lang { top: 50%; margin-top: -14px; }
-:root[data-fit="3"] .eyebrow { min-width: 0; font-size: clamp(8.6px, 2.4vw, 11px); letter-spacing: 0.04em; white-space: nowrap; }
+:root[data-fit="3"] .header-actions { top: 50%; transform: translateY(-50%); }
+:root[data-fit="3"] .eyebrow {
+  min-width: 0;
+  font-size: clamp(8.6px, 2.4vw, 11px);
+  letter-spacing: 0.04em;
+  text-align: left;
+  line-height: 1.25;
+}
+:root[data-fit="3"] :is(.what, .where) { white-space: nowrap; }
 /* On a phone the line is small, so what is on offer is set a size up and the city a size down. */
 @media (max-width: 440px) {
   :root[data-fit="3"] .what { font-size: 1.13em; }
   :root[data-fit="3"] .where { font-size: 0.87em; }
 }
 @media (max-width: 345px) {
-  :root[data-fit="3"] .eyebrow { white-space: normal; text-align: left; line-height: 1.25; } /* the narrowest phones: two short lines */
+  :root[data-fit="3"] :is(.what, .where) { white-space: normal; }
 }
 :root[data-fit="3"] .sheet { row-gap: 10px; }
 :root[data-fit="3"] :is(.pitch, .say) { gap: 10px; }
@@ -746,9 +773,11 @@ h1 em { display: block; margin-top: 0.12em; font-style: italic; color: var(--acc
       <header class="plate">
         <p class="brand"><img class="face" src="vlad.jpg" alt="" width="48" height="48"><span>Vlad</span></p>
         <p class="eyebrow"><span class="what" id="what">Lecții de pian</span> · <span class="where" id="where">București</span></p>
-        <a class="yt" id="yt" href="https://www.youtube.com/watch?v=Ke5uTkKrvMk" target="_blank" rel="noopener" aria-label="Vezi-mă cântând pe YouTube"><svg viewBox="0 0 28.57 20" aria-hidden="true"><path fill="#f00" d="M27.973 3.123A3.578 3.578 0 0 0 25.447.597C23.22 0 14.285 0 14.285 0S5.35 0 3.123.597A3.578 3.578 0 0 0 .597 3.123C0 5.35 0 10 0 10s0 4.65.597 6.877a3.578 3.578 0 0 0 2.526 2.526C5.35 20 14.285 20 14.285 20s8.935 0 11.162-.597a3.578 3.578 0 0 0 2.526-2.526C28.57 14.65 28.57 10 28.57 10s-.002-4.65-.597-6.877Z"/><path fill="#fff" d="M11.425 14.285 18.848 10l-7.423-4.285v8.57Z"/></svg></a>
-        <button class="lang" id="lang" type="button" aria-label="English" lang="en">EN</button>
-        <button class="theme" id="theme" type="button" aria-label="Schimbă tema: deschisă sau închisă"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.25" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 1.75a6.25 6.25 0 0 1 0 12.5Z" fill="currentColor"/></svg></button>
+        <div class="header-actions">
+          <a class="header-action yt" id="yt" href="https://www.youtube.com/watch?v=Ke5uTkKrvMk" target="_blank" rel="noopener" aria-label="Vezi-mă cântând pe YouTube"><svg viewBox="0 0 28.57 20" aria-hidden="true"><path fill="#f00" d="M27.973 3.123A3.578 3.578 0 0 0 25.447.597C23.22 0 14.285 0 14.285 0S5.35 0 3.123.597A3.578 3.578 0 0 0 .597 3.123C0 5.35 0 10 0 10s0 4.65.597 6.877a3.578 3.578 0 0 0 2.526 2.526C5.35 20 14.285 20 14.285 20s8.935 0 11.162-.597a3.578 3.578 0 0 0 2.526-2.526C28.57 14.65 28.57 10 28.57 10s-.002-4.65-.597-6.877Z"/><path fill="#fff" d="M11.425 14.285 18.848 10l-7.423-4.285v8.57Z"/></svg></a>
+          <button class="header-action lang" id="lang" type="button" aria-label="English" lang="en"><span class="action-label" id="langCode">EN</span></button>
+          <button class="header-action theme" id="theme" type="button" aria-label="Schimbă tema: deschisă sau închisă"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.25" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 1.75a6.25 6.25 0 0 1 0 12.5Z" fill="currentColor"/></svg></button>
+        </div>
       </header>
 
       <div class="sheet">
@@ -907,7 +936,7 @@ h1 em { display: block; margin-top: 0.12em; font-style: italic; color: var(--acc
     $("takeClose").setAttribute("aria-label", w.close);
     $("bed").setAttribute("aria-label", w.bed);
     const [code, name, tag] = w.other;
-    $("lang").textContent = code;
+    $("langCode").textContent = code;
     $("lang").setAttribute("aria-label", name);
     $("lang").lang = tag;
     document.querySelectorAll(".do-name").forEach((el) => { el.textContent = w.names[0]; });
@@ -1788,6 +1817,60 @@ h1 em { display: block; margin-top: 0.12em; font-style: italic; color: var(--acc
   addEventListener("resize", () => {
     clearTimeout(resizeTimer);
     resizeTimer = setTimeout(layout, 120);
+  });
+
+  /* ---------- Header controls ---------- */
+  const headerActions = document.querySelector(".header-actions");
+  let openingPress = null;
+
+  const showMouseControls = (event) => {
+    if (event.pointerType === "mouse" && !headerActions.hasAttribute("data-hover")) {
+      headerActions.setAttribute("data-hover", "");
+    }
+  };
+  headerActions.addEventListener("pointerenter", showMouseControls);
+  headerActions.addEventListener("pointermove", showMouseControls);
+  headerActions.addEventListener("pointerleave", (event) => {
+    if (event.pointerType === "mouse") headerActions.removeAttribute("data-hover");
+  });
+
+  document.addEventListener("pointerdown", (event) => {
+    if (!event.isPrimary) return;
+    openingPress = null;
+    if (!headerActions.contains(event.target)) {
+      headerActions.removeAttribute("data-touch-open");
+      return;
+    }
+    if (event.pointerType !== "touch" && event.pointerType !== "pen") return;
+
+    headerActions.removeAttribute("data-hover");
+    if (!headerActions.hasAttribute("data-touch-open")) {
+      headerActions.setAttribute("data-touch-open", "");
+      openingPress = event.pointerId;
+    }
+  }, { capture: true });
+
+  headerActions.addEventListener("click", (event) => {
+    // Swallow the click belonging to the opening touch, including the link's default navigation.
+    if (openingPress !== null && event.detail > 0) {
+      openingPress = null;
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      return;
+    }
+    if (event.target.closest(".header-action")) headerActions.removeAttribute("data-touch-open");
+  }, { capture: true });
+
+  document.addEventListener("pointercancel", (event) => {
+    if (event.pointerId !== openingPress) return;
+    openingPress = null;
+    headerActions.removeAttribute("data-touch-open");
+  });
+  headerActions.addEventListener("contextmenu", (event) => {
+    if (event.pointerType === "touch" || openingPress !== null) event.preventDefault();
+  });
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape") headerActions.removeAttribute("data-touch-open");
   });
 
   $("lang").addEventListener("click", () => {
