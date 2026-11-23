@@ -219,6 +219,33 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outlin
   letter-spacing: 0.02em;
   color: var(--brand-mid);
 }
+.pedal {
+  position: relative;
+  display: inline-grid;
+  flex: none;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  font: inherit;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-touch-callout: none;
+  user-select: none;
+}
+.pedal::before {
+  content: "";
+  position: absolute;
+  inset: 50% auto auto 50%;
+  transform: translate(-50%, -50%);
+  width: max(100%, 44px);
+  height: max(100%, 44px);
+  border-radius: inherit;
+}
+.pedal[aria-pressed="true"] .face {
+  box-shadow: 0 0 0 2px var(--lacquer), 0 0 0 5px var(--brand-hi);
+}
+.pedal:focus-visible { outline: 2px dashed var(--brand-mid); outline-offset: 7px; }
 .face {
   width: clamp(46px, 1.35em, 60px);
   height: auto;
@@ -776,7 +803,7 @@ h1 em { display: block; margin-top: 0.12em; font-style: italic; color: var(--acc
   <section class="fallboard" id="fallboard">
     <div class="copy">
       <header class="plate">
-        <p class="brand"><img class="face" src="vlad.jpg" alt="" width="48" height="48"><span>Vlad</span></p>
+        <p class="brand"><button class="pedal" id="sustain" type="button" aria-label="Pedală de sustain" aria-pressed="false" title="Pedală de sustain"><img class="face" src="vlad.jpg" alt="" width="48" height="48" draggable="false"></button><span>Vlad</span></p>
         <p class="eyebrow"><span class="what" id="what">Lecții de pian</span> · <span class="where" id="where">București</span></p>
         <div class="header-actions">
           <a class="header-action yt" id="yt" href="https://www.youtube.com/watch?v=Ke5uTkKrvMk" target="_blank" rel="noopener" aria-label="Vezi-mă cântând pe YouTube"><svg viewBox="0 0 28.57 20" aria-hidden="true"><path fill="#f00" d="M27.973 3.123A3.578 3.578 0 0 0 25.447.597C23.22 0 14.285 0 14.285 0S5.35 0 3.123.597A3.578 3.578 0 0 0 .597 3.123C0 5.35 0 10 0 10s0 4.65.597 6.877a3.578 3.578 0 0 0 2.526 2.526C5.35 20 14.285 20 14.285 20s8.935 0 11.162-.597a3.578 3.578 0 0 0 2.526-2.526C28.57 14.65 28.57 10 28.57 10s-.002-4.65-.597-6.877Z"/><path fill="#fff" d="M11.425 14.285 18.848 10l-7.423-4.285v8.57Z"/></svg></a>
@@ -852,6 +879,7 @@ h1 em { display: block; margin-top: 0.12em; font-style: italic; color: var(--acc
       copied: "Copiat",
       selected: "Selectat",
       hint: "Atinge clapele și cântă ce simți.",
+      pedal: "Pedală de sustain",
       takeText: 'Melodia asta <span class="nb">n-a</span> mai <span class="nb">cântat-o</span> nimeni până acum. <span class="nb">E a ta.</span>',
       replay: "Ascult-o din nou",
       want: "Vreau lecții",
@@ -877,6 +905,7 @@ h1 em { display: block; margin-top: 0.12em; font-style: italic; color: var(--acc
       copied: "Copied",
       selected: "Selected",
       hint: "Touch the keys, play what you feel.",
+      pedal: "Sustain pedal",
       takeText: 'No one has ever played this melody before. <span class="nb">It’s yours.</span>',
       replay: "Play it again",
       want: "I want lessons",
@@ -933,6 +962,8 @@ h1 em { display: block; margin-top: 0.12em; font-style: italic; color: var(--acc
     $("call").textContent = w.call;
     $("copy").textContent = w.copy;
     $("hintText").textContent = w.hint;
+    $("sustain").setAttribute("aria-label", w.pedal);
+    $("sustain").title = w.pedal;
     $("takeText").innerHTML = w.takeText;
     $("replayText").textContent = w.replay;
     $("waTake").textContent = w.want;
@@ -980,6 +1011,7 @@ h1 em { display: block; margin-top: 0.12em; font-style: italic; color: var(--acc
   let toneRate = 48000;
   const tones = new Map(); // midi -> Float32Array (worked out) or AudioBuffer (ready to play)
   const voices = [];
+  let sustainDown = false;
 
   // Self-contained on purpose: the same function also runs inside the background worker.
   function renderNote(midi, rate) {
@@ -1315,7 +1347,7 @@ h1 em { display: block; margin-top: 0.12em; font-style: italic; color: var(--acc
     }
     src.start(t);
 
-    const voice = { midi, src, out, soft, born: t, damped: false };
+    const voice = { midi, src, out, soft, born: t, damped: false, sustained: false };
     voices.push(voice);
     src.onended = () => {
       const i = voices.indexOf(voice);
@@ -1323,7 +1355,7 @@ h1 em { display: block; margin-top: 0.12em; font-style: italic; color: var(--acc
       try { out.disconnect(); } catch (err) { /* already gone */ }
     };
     const ringing = voices.filter((other) => !other.damped);
-    if (ringing.length > 24) damp(ringing[0], t, 0.08);
+    if (ringing.length > 24) damp(ringing.find((other) => other.sustained) || ringing[0], t, 0.08);
   }
 
   /* The key coming back up. You hear three things: the felt damper settling on the string, the small
@@ -1434,17 +1466,32 @@ h1 em { display: block; margin-top: 0.12em; font-style: italic; color: var(--acc
     src.start(at);
   }
 
-  // Lifting the finger lowers the felt damper back onto the string.
+  function lowerDamper(voice, at) {
+    const tau = 0.2 * Math.pow(2, -(voice.midi - 60) / 48);
+    damp(voice, at, tau);
+    voice.soft.frequency.setTargetAtTime(350, at, tau * 1.2); // felt takes the shine off first
+  }
+
+  function setSustain(down) {
+    if (sustainDown === down) return;
+    sustainDown = down;
+    pedal.setAttribute("aria-pressed", String(down));
+    if (!down) {
+      for (const voice of voices) {
+        if (voice.sustained && !voice.damped) lowerDamper(voice, Math.max(ctx.currentTime, voice.born + 0.09));
+      }
+    }
+  }
+
   function releaseNote(midi) {
     if (!ctx) return;
     const now = ctx.currentTime;
-    const tau = 0.2 * Math.pow(2, -(midi - 60) / 48);
     let heard = false;
     voices.forEach((voice) => {
-      if (voice.midi !== midi || voice.damped) return;
+      if (voice.midi !== midi || voice.damped || voice.sustained) return;
       const at = Math.max(now, voice.born + 0.09);
-      damp(voice, at, tau);
-      voice.soft.frequency.setTargetAtTime(350, at, tau * 1.2); // felt takes the shine off first, the body of the tone last
+      if (sustainDown) voice.sustained = true;
+      else lowerDamper(voice, at);
       if (!heard) playRelease(midi, at, at - voice.born);
       heard = true;
     });
@@ -1471,6 +1518,7 @@ h1 em { display: block; margin-top: 0.12em; font-style: italic; color: var(--acc
     fit();
 
     const start = 28 - Math.floor((count - 8) / 2); // white key 28 is middle C (Do central)
+    setSustain(false);
     keysEl.textContent = "";
     reflEl.textContent = "";
     keys = new Map();
@@ -1765,6 +1813,33 @@ h1 em { display: block; margin-top: 0.12em; font-style: italic; color: var(--acc
 
   /* ---------- Input ---------- */
   const active = new Map(); // pointerId -> midi | null
+  const pedal = $("sustain");
+  function togglePedal() {
+    wake();
+    setSustain(!sustainDown);
+  }
+  // A second finger can tap the portrait while the first holds a chord. Some
+  // touch browsers only synthesize a click for the first finger.
+  let secondaryPedalTouch = null;
+  let handledPedalTap = false;
+  pedal.addEventListener("pointerdown", (event) => {
+    handledPedalTap = false;
+    secondaryPedalTouch = event.pointerType === "touch" && !event.isPrimary ? event.pointerId : null;
+  });
+  pedal.addEventListener("pointercancel", () => { secondaryPedalTouch = null; });
+  pedal.addEventListener("pointerup", (event) => {
+    if (event.pointerId !== secondaryPedalTouch) return;
+    secondaryPedalTouch = null;
+    handledPedalTap = true;
+    if (pedal.contains(document.elementFromPoint(event.clientX, event.clientY))) togglePedal();
+  });
+  pedal.addEventListener("click", (event) => {
+    if (!handledPedalTap || event.detail === 0) togglePedal();
+    handledPedalTap = false;
+  });
+  addEventListener("blur", () => setSustain(false));
+  document.addEventListener("visibilitychange", () => { if (document.hidden) setSustain(false); });
+
   const keyAt = (x, y) => {
     const hit = document.elementFromPoint(x, y);
     const k = hit && hit.closest ? hit.closest("#keys .key") : null;
