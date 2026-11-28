@@ -11,9 +11,10 @@ The recordings were made with two AKG C414 microphones approximately 12 cm above
 the strings. The lossless SFZ instrument was remapped and packaged by kinwie.
 
 For this keyboard, two neighboring recorded strikes (velocity layers 10 and 11)
-were selected at each minor-third interval from C3 through D-sharp 6. Five
+were selected at each minor-third interval from A0 through C8. Eleven
 hammer-return recordings were selected from the same instrument. The microphone
 channels were combined for mono, the starts trimmed for touch response, and the
 samples high-pass filtered, level-adjusted, tail-faded and encoded as MP3.
-Five short excerpts of the first strike were also resampled and encoded as
+The highest two sampled pitches were tuned to follow the surrounding octaves.
+Eleven short excerpts of the first strike were also resampled and encoded as
 16 kHz logarithmic PCM for immediate playback while the larger recordings load.
