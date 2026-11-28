@@ -1,0 +1,19 @@
+Salamander Grand Piano v3
+Yamaha C5 recorded by Alexander Holm
+https://github.com/sfzinstruments/SalamanderGrandPiano
+
+The piano recordings and the adapted samples in this website are available under
+the Creative Commons Attribution 3.0 Unported license.
+https://creativecommons.org/licenses/by/3.0/
+https://creativecommons.org/licenses/by/3.0/legalcode
+
+The recordings were made with two AKG C414 microphones approximately 12 cm above
+the strings. The lossless SFZ instrument was remapped and packaged by kinwie.
+
+For this keyboard, two neighboring recorded strikes (velocity layers 10 and 11)
+were selected at each minor-third interval from C3 through D-sharp 6. Five
+hammer-return recordings were selected from the same instrument. The microphone
+channels were combined for mono, the starts trimmed for touch response, and the
+samples high-pass filtered, level-adjusted, tail-faded and encoded as MP3.
+Five short excerpts of the first strike were also resampled and encoded as
+16 kHz logarithmic PCM for immediate playback while the larger recordings load.
