@@ -891,7 +891,7 @@ h1 em { display: block; margin-top: 0.12em; font-style: italic; color: var(--acc
       <span class="register-readout" id="registerReadout" aria-hidden="true"></span>
     </div>
     <div class="keys" id="keys"></div>
-    <p class="hint" id="hint"><span class="dot" aria-hidden="true"></span><span id="hintText">Cântă pe clape · Glisează pe banda roșie</span></p>
+    <p class="hint" id="hint"><span class="dot" aria-hidden="true"></span><span id="hintText">Atinge clapele și cântă ce simți.</span></p>
   </section>
 </main>
 
@@ -917,7 +917,7 @@ h1 em { display: block; margin-top: 0.12em; font-style: italic; color: var(--acc
       copy: "Copiază",
       copied: "Copiat",
       selected: "Selectat",
-      hint: "Cântă pe clape · Glisează pe banda roșie",
+      hint: "Atinge clapele și cântă ce simți.",
       register: "Registrul claviaturii",
       pedal: "Pedală de sustain",
       takeText: 'Melodia asta <span class="nb">n-a</span> mai <span class="nb">cântat-o</span> nimeni până acum. <span class="nb">E a ta.</span>',
@@ -944,7 +944,7 @@ h1 em { display: block; margin-top: 0.12em; font-style: italic; color: var(--acc
       copy: "Copy",
       copied: "Copied",
       selected: "Selected",
-      hint: "Play the keys · Slide the red felt",
+      hint: "Touch the keys, play what you feel.",
       register: "Keyboard range",
       pedal: "Sustain pedal",
       takeText: 'No one has ever played this melody before. <span class="nb">It’s yours.</span>',
@@ -1795,6 +1795,10 @@ h1 em { display: block; margin-top: 0.12em; font-style: italic; color: var(--acc
   keysEl.addEventListener("pointerup", endPointer);
   keysEl.addEventListener("pointercancel", endPointer);
   keysEl.addEventListener("lostpointercapture", endPointer);
+  // Safari can still interpret quick taps as a zoom gesture despite touch-action.
+  keysEl.addEventListener("touchend", (e) => {
+    if (e.cancelable && e.target.closest(".key")) e.preventDefault();
+  }, { passive: false });
   keysEl.addEventListener("contextmenu", (e) => e.preventDefault());
 
   addEventListener("keydown", (e) => {
