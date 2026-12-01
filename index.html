@@ -247,6 +247,15 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outlin
 .pedal[aria-pressed="true"] .face {
   box-shadow: 0 0 0 2px var(--lacquer), 0 0 0 5px var(--brand-hi);
 }
+:root[data-piano-cue="pedal"] .pedal::after {
+  content: "";
+  position: absolute;
+  inset: -5px;
+  border: 3px solid var(--brand-mid);
+  border-radius: 50%;
+  box-shadow: 0 0 0 3px var(--pulse), 0 0 18px var(--pulse);
+  pointer-events: none;
+}
 .pedal:focus-visible { outline: 2px dashed var(--brand-mid); outline-offset: 7px; }
 .face {
   width: clamp(46px, 1.35em, 60px);
@@ -499,6 +508,23 @@ h1 em { display: block; margin-top: 0.12em; font-style: italic; color: var(--acc
 }
 .hint.gone { opacity: 0; }
 .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--gold-hi); flex: none; }
+.control-hint {
+  width: max-content;
+  gap: 8px;
+  padding: 8px 13px;
+  font-size: 13px;
+  line-height: 1.35;
+  text-align: center;
+  white-space: normal;
+}
+.control-hint-icon {
+  flex: none;
+  color: var(--gold-hi);
+  font-size: 16px;
+  line-height: 1;
+}
+:root[data-piano-cue="pedal"] .control-hint-icon::before { content: "●"; font-size: 9px; }
+:root[data-piano-cue="register"] .control-hint-icon::before { content: "↔"; }
 .take {
   position: absolute;
   z-index: 5;
@@ -656,6 +682,15 @@ h1 em { display: block; margin-top: 0.12em; font-style: italic; color: var(--acc
   margin-right: calc(-1 * max(16px, env(safe-area-inset-right, 0px)));
   background: linear-gradient(180deg, var(--felt-lo), var(--felt-hi) 40%, var(--felt) 70%, var(--felt-lo));
   box-shadow: 0 2px 4px var(--shadow);
+}
+:root[data-piano-cue="register"] .felt::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(90deg, transparent, var(--gold-hi), transparent) center / min(70%, 420px) 2px no-repeat,
+    radial-gradient(ellipse at center, var(--felt-hi), transparent 70%);
+  pointer-events: none;
 }
 .register-slider {
   position: absolute;
@@ -844,9 +879,19 @@ h1 em { display: block; margin-top: 0.12em; font-style: italic; color: var(--acc
 @media (prefers-reduced-motion: no-preference) {
   .intro .key { animation: keys-in 820ms cubic-bezier(0.2, 0.75, 0.2, 1) backwards; animation-delay: calc(var(--i, 0) * 26ms); }
   .dot { animation: pulse 1.8s ease-out infinite; }
+  .control-hint:not([hidden]),
+  :root[data-piano-cue="register"] .felt::before { animation: control-hint-in 320ms ease-out both; }
+  :root[data-piano-cue="pedal"] .pedal::after {
+    animation: control-hint-in 320ms ease-out both, pedal-cue-pulse 1.8s ease-out 320ms infinite;
+  }
   .take:not([hidden]) { animation: take-in 420ms cubic-bezier(0.2, 0.8, 0.2, 1); }
   /* Keeps inviting until the card is closed. */
   .take:not([hidden]) .chip-gold { animation: invite 1.6s ease-out 500ms infinite; }
+}
+@keyframes control-hint-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes pedal-cue-pulse {
+  from { box-shadow: 0 0 0 4px color-mix(in srgb, var(--brand-mid) 75%, transparent), 0 0 18px var(--pulse); }
+  to { box-shadow: 0 0 0 19px transparent, 0 0 18px var(--pulse); }
 }
 @keyframes invite { from { box-shadow: 0 0 0 0 var(--pulse); } to { box-shadow: 0 0 0 16px transparent; } }
 @keyframes keys-in { from { transform: translateY(-20px); } }
@@ -916,6 +961,9 @@ h1 em { display: block; margin-top: 0.12em; font-style: italic; color: var(--acc
     </div>
     <div class="keys" id="keys"></div>
     <p class="hint" id="hint"><span class="dot" aria-hidden="true"></span><span id="hintText">Atinge clapele și cântă ce simți.</span></p>
+    <p class="hint control-hint" id="controlHint" aria-hidden="true" hidden>
+      <span class="control-hint-icon"></span><span id="controlHintText"></span>
+    </p>
   </section>
 </main>
 
@@ -944,6 +992,7 @@ h1 em { display: block; margin-top: 0.12em; font-style: italic; color: var(--acc
       hint: "Atinge clapele și cântă ce simți.",
       register: "Registrul claviaturii",
       pedal: "Pedală de sustain",
+      controlHints: { pedal: "Apasă portretul lui Vlad pentru note mai lungi.", register: "Glisează banda roșie pentru note grave sau înalte." },
       takeText: 'Melodia asta <span class="nb">n-a</span> mai <span class="nb">cântat-o</span> nimeni până acum. <span class="nb">E a ta.</span>',
       replay: "Ascult-o din nou",
       want: "Vreau lecții",
@@ -971,6 +1020,7 @@ h1 em { display: block; margin-top: 0.12em; font-style: italic; color: var(--acc
       hint: "Touch the keys, play what you feel.",
       register: "Keyboard range",
       pedal: "Sustain pedal",
+      controlHints: { pedal: "Press Vlad’s portrait to let notes ring.", register: "Slide the red felt for lower or higher notes." },
       takeText: 'No one has ever played this melody before. <span class="nb">It’s yours.</span>',
       replay: "Play it again",
       want: "I want lessons",
@@ -999,6 +1049,8 @@ h1 em { display: block; margin-top: 0.12em; font-style: italic; color: var(--acc
   const sparksEl = $("sparks");
   const fallboard = $("fallboard");
   const hintEl = $("hint");
+  const controlHint = $("controlHint");
+  const controlHintText = $("controlHintText");
   const takeEl = $("take");
   const takeNotesEl = $("takeNotes");
   const root = document.documentElement;
@@ -1028,6 +1080,7 @@ h1 em { display: block; margin-top: 0.12em; font-style: italic; color: var(--acc
     $("call").textContent = w.call;
     $("copy").textContent = w.copy;
     $("hintText").textContent = w.hint;
+    if (root.dataset.pianoCue) controlHintText.textContent = w.controlHints[root.dataset.pianoCue];
     registerSlider.setAttribute("aria-label", w.register);
     updateRegisterText();
     $("sustain").setAttribute("aria-label", w.pedal);
@@ -1493,8 +1546,10 @@ h1 em { display: block; margin-top: 0.12em; font-style: italic; color: var(--acc
   // Touch can delay :active, so show the marker from the start of the pointer gesture.
   let registerPointer = null;
   function clearRegisterDrag() {
+    if (registerPointer === null) return;
     registerPointer = null;
     registerSlider.removeAttribute("data-dragging");
+    notePageActivity();
   }
   function endRegisterDrag(event) {
     if (event.pointerId === registerPointer) clearRegisterDrag();
@@ -1503,6 +1558,8 @@ h1 em { display: block; margin-top: 0.12em; font-style: italic; color: var(--acc
     if (!event.isPrimary || event.button !== 0 || registerPointer !== null) return;
     registerPointer = event.pointerId;
     registerSlider.setAttribute("data-dragging", "");
+    stopGhost();
+    notePageActivity();
   });
   registerSlider.addEventListener("lostpointercapture", endRegisterDrag);
   addEventListener("pointerup", endRegisterDrag, true);
@@ -1512,6 +1569,7 @@ h1 em { display: block; margin-top: 0.12em; font-style: italic; color: var(--acc
   registerSlider.addEventListener("input", () => {
     const start = registerSlider.valueAsNumber;
     if (start === firstWhite) return;
+    discoverPianoControl("register");
     wake();
     firstWhite = start;
     drawKeys(true);
@@ -1658,6 +1716,7 @@ h1 em { display: block; margin-top: 0.12em; font-style: italic; color: var(--acc
     takeEl.hidden = true;
     void takeEl.offsetWidth; // restart the entrance animation
     takeEl.hidden = false;
+    startPianoCues();
   }
 
   $("takeClose").addEventListener("click", () => {
@@ -1681,18 +1740,25 @@ h1 em { display: block; margin-top: 0.12em; font-style: italic; color: var(--acc
       replayTimers.push(setTimeout(() => strike(note.midi, note.velocity || 0.76, { replay: true }), at));
       replayTimers.push(setTimeout(() => lift(note.midi), at + duration));
     });
-    replayTimers.push(setTimeout(() => { replaying = false; replayTimers.length = 0; }, end + 20));
+    replayTimers.push(setTimeout(() => {
+      replaying = false;
+      replayTimers.length = 0;
+      notePageActivity();
+    }, end + 20));
   });
 
-  /* ---------- The piano plays by itself until you touch it (silent) ---------- */
+  /* ---------- Silent keyboard animation ---------- */
   const GHOST = [60, 64, 67, 72, 71, 67, 64, 67, 62, 65, 69, 72, 71, 67, 62, 59, 60, 64, 67, 71, 72, 76, 74, 71];
+  const ghostIdleDelay = 10000;
   let ghostTimers = [];
   let ghostLoop = 0;
   let ghostStep = 0;
   let awake = false;
+  let ghostIdleTimer = 0;
+  let ghostIdleUntil = 0;
 
   function ghostNote() {
-    if (!keys.size) return;
+    if (document.hidden || !keys.size) return;
     const all = [...keys.keys()];
     const lo = Math.min(...all);
     const hi = Math.max(...all);
@@ -1704,28 +1770,55 @@ h1 em { display: block; margin-top: 0.12em; font-style: italic; color: var(--acc
     ghostTimers.push(setTimeout(() => lift(midi), 380));
   }
 
+  function loopGhostNotes() {
+    clearInterval(ghostLoop);
+    ghostLoop = setInterval(ghostNote, 600);
+  }
+
   function startGhost(delay) {
     if (reduceMotion) return;
-    ghostTimers.push(setTimeout(() => { if (!awake) ghostLoop = setInterval(ghostNote, 600); }, delay));
+    ghostTimers.push(setTimeout(() => { if (!awake) loopGhostNotes(); }, delay));
+  }
+
+  function playingPiano() {
+    return replaying || active.size > 0 || computerHolds.size > 0 || registerPointer !== null;
+  }
+
+  function resumeGhostWhenIdle() {
+    ghostIdleTimer = 0;
+    if (!awake || document.hidden || playingPiano()) return;
+    const remaining = ghostIdleUntil - performance.now();
+    if (remaining > 0) {
+      ghostIdleTimer = setTimeout(resumeGhostWhenIdle, remaining);
+      return;
+    }
+    awake = false;
+    ghostNote();
+    loopGhostNotes();
+  }
+
+  function notePageActivity() {
+    if (reduceMotion || !awake || document.hidden) return;
+    ghostIdleUntil = performance.now() + ghostIdleDelay;
+    if (!ghostIdleTimer) ghostIdleTimer = setTimeout(resumeGhostWhenIdle, ghostIdleDelay);
   }
 
   // Closing the melody card hands the piano back: it plays by itself again until the next touch.
   function resumeGhost() {
     if (reduceMotion) return;
+    clearTimeout(ghostIdleTimer);
+    ghostIdleTimer = 0;
     awake = false; // so the next touch stops it, exactly as the first one did
     const begin = () => {
-      if (replaying || active.size) { ghostTimers.push(setTimeout(begin, 300)); return; } // let a replay or a held key finish
-      clearInterval(ghostLoop);
-      ghostLoop = setInterval(ghostNote, 600);
+      if (playingPiano()) { ghostTimers.push(setTimeout(begin, 300)); return; } // let a replay or a held key finish
+      loopGhostNotes();
     };
     ghostTimers.push(setTimeout(begin, 700));
   }
 
-  function wake() {
-    ensureAudio();
+  function stopGhost() {
     if (awake) return;
     awake = true;
-    hintEl.classList.add("gone"); // it rests on the keys, so it steps aside at the first touch
     clearInterval(ghostLoop);
     ghostTimers.forEach(clearTimeout);
     ghostTimers = [];
@@ -1733,6 +1826,13 @@ h1 em { display: block; margin-top: 0.12em; font-style: italic; color: var(--acc
     reflEl.classList.remove("intro");
     holds.clear();
     keys.forEach((_, midi) => setDown(midi, false));
+  }
+
+  function wake() {
+    ensureAudio();
+    hintEl.classList.add("gone"); // it rests on the keys, so it steps aside at the first touch
+    stopGhost();
+    notePageActivity();
   }
 
   function intro() {
@@ -1760,7 +1860,58 @@ h1 em { display: block; margin-top: 0.12em; font-style: italic; color: var(--acc
   /* ---------- Input ---------- */
   const active = new Map(); // pointerId -> midi | null
   const pedal = $("sustain");
+
+  /* ---------- Discovering the pedal and the register slider ---------- */
+  const completedPianoCues = new Set();
+  const pedalCueDelay = 3000;
+  const registerCueDelay = 6000;
+  const cueDuration = 60000;
+  let firstMelodyShownAt = null;
+  let firstPedalPressedAt = null;
+  let pianoCueTimer = 0;
+  let pianoCueHideTimer = 0;
+
+  function hidePianoCue() {
+    clearTimeout(pianoCueHideTimer);
+    delete root.dataset.pianoCue;
+    controlHint.hidden = true;
+  }
+
+  function schedulePianoCue() {
+    clearTimeout(pianoCueTimer);
+    if (firstMelodyShownAt === null || document.hidden) return;
+    const cue = firstPedalPressedAt === null ? "pedal" : "register";
+    if (completedPianoCues.has(cue)) return;
+    const due = cue === "pedal"
+      ? firstMelodyShownAt + pedalCueDelay
+      : Math.max(firstMelodyShownAt, firstPedalPressedAt) + registerCueDelay;
+    pianoCueTimer = setTimeout(() => showPianoCue(cue), due - performance.now());
+  }
+
+  function showPianoCue(cue) {
+    if (document.hidden) return;
+    completedPianoCues.add(cue);
+    controlHintText.textContent = t().controlHints[cue];
+    root.dataset.pianoCue = cue;
+    controlHint.hidden = false;
+    pianoCueHideTimer = setTimeout(hidePianoCue, cueDuration);
+  }
+
+  function startPianoCues() {
+    if (firstMelodyShownAt !== null) return;
+    firstMelodyShownAt = performance.now();
+    schedulePianoCue();
+  }
+
+  function discoverPianoControl(cue) {
+    completedPianoCues.add(cue);
+    if (cue === "pedal") firstPedalPressedAt ??= performance.now();
+    if (root.dataset.pianoCue === cue) hidePianoCue();
+    schedulePianoCue();
+  }
+
   function togglePedal() {
+    discoverPianoControl("pedal");
     wake();
     setSustain(!sustainDown);
   }
@@ -1797,9 +1948,22 @@ h1 em { display: block; margin-top: 0.12em; font-style: italic; color: var(--acc
     for (const voice of voices) {
       if (voice.stopAt === Infinity) damp(voice, ctx.currentTime, 0.035);
     }
+    notePageActivity();
   }
   addEventListener("blur", releaseInputs);
-  document.addEventListener("visibilitychange", () => { if (document.hidden) releaseInputs(); });
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) {
+      clearTimeout(ghostIdleTimer);
+      ghostIdleTimer = 0;
+      releaseInputs();
+    } else {
+      notePageActivity();
+    }
+    schedulePianoCue();
+  });
+  for (const event of ["pointerdown", "pointermove", "pointerup", "keydown", "keyup", "scroll", "wheel", "focus"]) {
+    addEventListener(event, notePageActivity, { passive: true });
+  }
   const keyAt = (x, y) => {
     const hit = document.elementFromPoint(x, y);
     const k = hit && hit.closest ? hit.closest("#keys .key") : null;
@@ -1834,6 +1998,7 @@ h1 em { display: block; margin-top: 0.12em; font-style: italic; color: var(--acc
     const midi = active.get(e.pointerId);
     active.delete(e.pointerId);
     if (midi != null) lift(midi);
+    notePageActivity();
   };
   keysEl.addEventListener("pointerup", endPointer);
   keysEl.addEventListener("pointercancel", endPointer);
