@@ -663,6 +663,16 @@ h1 em { display: block; margin-top: 0.12em; font-style: italic; color: var(--acc
   :root[data-compact] .cta-lead { font-size: 20px; }
 }
 
+/* Reclaim space around the copy when the full keyboard still extends below the screen. */
+:root[data-tight] .copy {
+  row-gap: 3px;
+  padding-block: 4px;
+  padding-inline: max(10px, env(safe-area-inset-left, 0px)) max(10px, env(safe-area-inset-right, 0px));
+}
+:root[data-tight] :is(.sheet, .pitch, .say, .cta) { row-gap: 3px; }
+:root[data-tight] :is(h1, .lede, .cta) { padding: 3px 8px; }
+:root[data-tight] .cta-lead { padding-inline: 8px; }
+
 /* ---------- Reflection of the keys in the lacquer ---------- */
 .reflection {
   position: absolute;
@@ -1615,24 +1625,32 @@ h1 em { display: block; margin-top: 0.12em; font-style: italic; color: var(--acc
     const room = parseFloat(getComputedStyle(stageEl).minHeight);
     const tallest = Math.min(keyWidth * keyRatio, 470);
     const comfortable = Math.min(tallest, Math.max(200, keyWidth * 3.6));
+    const minKeyHeight = 100;
     const frame = bedEl.offsetHeight - keysEl.offsetHeight; // felt and the wood under the keys
-    const available = () => Math.floor(room - copyEl.getBoundingClientRect().height - frame);
+    const available = () => room - copyEl.getBoundingClientRect().height - frame;
     root.removeAttribute("data-compact");
+    root.removeAttribute("data-tight");
     let left = 0;
     for (let tier = 0; tier <= 3; tier++) {
       root.dataset.fit = String(tier);
-      left = available();
+      left = Math.floor(available());
       if (left >= comfortable) break;
     }
     const compactLayout = portraitPhone.matches;
     if (compactLayout && left < 140) {
       root.setAttribute("data-compact", "");
-      left = available();
+      const compactRoom = available();
+      left = Math.floor(compactRoom);
+      const bottomPadding = parseFloat(getComputedStyle(bedEl).paddingBottom);
+      if (compactRoom + bottomPadding < minKeyHeight) {
+        root.setAttribute("data-tight", "");
+        left = Math.floor(available());
+      }
     }
 
     // Let exceptionally short views scroll instead of clipping the keys or hiding any content.
     let kh = Math.min(left, tallest);
-    if (compactLayout) kh = Math.max(100, kh);
+    if (compactLayout) kh = Math.max(minKeyHeight, kh);
     else if (left < 140) kh = Math.max(170, Math.min(tallest, room * 0.44));
     root.style.setProperty("--kh", `${Math.round(kh)}px`);
     // Borrow empty space above the strip for touch, leaving the contact links reachable.
