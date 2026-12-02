@@ -160,7 +160,6 @@ html { box-sizing: border-box; height: 100%; background: var(--page); }
 *, *::before, *::after { box-sizing: inherit; }
 body {
   margin: 0;
-  min-height: 100%;
   display: flex;
   flex-direction: column;
   color: var(--text);
@@ -171,8 +170,15 @@ body {
 }
 [hidden] { display: none !important; }
 a:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
-/* One screen: the text takes the room it needs, the keyboard gets the rest (worked out in fit()). */
-.stage { flex: 1 0 auto; display: flex; flex-direction: column; }
+/* Size the opening section with the browser bars visible, independently of any sections below it. */
+.stage {
+  display: flex;
+  flex-direction: column;
+  min-height: calc(var(--stage-viewport, 100vh) - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
+}
+@supports (height: 100svh) {
+  .stage { --stage-viewport: 100svh; }
+}
 
 /* ---------- Fallboard (lacquer) ---------- */
 .fallboard {
@@ -640,6 +646,23 @@ h1 em { display: block; margin-top: 0.12em; font-style: italic; color: var(--acc
 :root[data-fit="3"] :is(.pitch, .say) { gap: 10px; }
 :root[data-fit="3"] :is(h1, .lede, .cta) { padding-block: 8px; }
 
+/* Only used when the tightest regular layout still leaves too little room for the piano. */
+:root[data-compact] .copy {
+  row-gap: 6px;
+  padding-inline: max(12px, env(safe-area-inset-left, 0px)) max(12px, env(safe-area-inset-right, 0px));
+  padding-bottom: 8px;
+}
+:root[data-compact] :is(.sheet, .pitch, .say, .cta) { row-gap: 6px; }
+:root[data-compact] :is(h1, .lede, .cta) { padding: 6px 10px; }
+:root[data-compact] .lede { line-height: 1.4; }
+:root[data-compact] .cta-lead { padding-inline: 10px; }
+:root[data-compact] .actions { gap: 6px; }
+:root[data-compact] .actions .btn { padding-inline: 8px; }
+:root[data-compact] .contact { column-gap: 8px; }
+@media (max-width: 345px) {
+  :root[data-compact] .cta-lead { font-size: 20px; }
+}
+
 /* ---------- Reflection of the keys in the lacquer ---------- */
 .reflection {
   position: absolute;
@@ -1054,6 +1077,7 @@ h1 em { display: block; margin-top: 0.12em; font-style: italic; color: var(--acc
   const takeEl = $("take");
   const takeNotesEl = $("takeNotes");
   const root = document.documentElement;
+  const stageEl = $("top");
   const copyEl = document.querySelector(".copy");
   const bedEl = document.querySelector(".keybed");
   const pitchEl = $("pitch");
@@ -1575,25 +1599,41 @@ h1 em { display: block; margin-top: 0.12em; font-style: italic; color: var(--acc
     drawKeys(true);
   });
 
-  // The whole keyboard belongs on the first screen. The text keeps the height it needs and the keys
-  // take what is left; on a short screen the text closes up a little first so the keys stay worth playing.
-  // Measured against the screen with the browser's bars showing, so it holds from the first moment.
+  // The text takes the height it needs and the keys use the remaining first-screen space.
+  const hasSmallViewport = CSS.supports("height", "100svh");
+  const portraitPhone = matchMedia("(max-width: 599px) and (orientation: portrait)");
+  const visual = window.visualViewport;
   let keyWidth = 60;
   let keyRatio = 5;
   function fit() {
-    const pad = getComputedStyle(root);
-    const room = root.clientHeight - parseFloat(pad.paddingTop) - parseFloat(pad.paddingBottom);
+    if (!hasSmallViewport) {
+      let height = Math.min(root.clientHeight, window.innerHeight);
+      if (visual && Math.abs(visual.scale - 1) < 0.01) height = Math.min(height, visual.height);
+      stageEl.style.setProperty("--stage-viewport", `${height}px`);
+    }
+
+    const room = parseFloat(getComputedStyle(stageEl).minHeight);
     const tallest = Math.min(keyWidth * keyRatio, 470);
     const comfortable = Math.min(tallest, Math.max(200, keyWidth * 3.6));
     const frame = bedEl.offsetHeight - keysEl.offsetHeight; // felt and the wood under the keys
+    const available = () => Math.floor(room - copyEl.getBoundingClientRect().height - frame);
+    root.removeAttribute("data-compact");
     let left = 0;
     for (let tier = 0; tier <= 3; tier++) {
       root.dataset.fit = String(tier);
-      left = Math.floor(room - copyEl.getBoundingClientRect().height - frame);
+      left = available();
       if (left >= comfortable) break;
     }
-    // Too short even so (a phone on its side): keep the keys a good size and let the page scroll.
-    const kh = left >= 140 ? Math.min(left, tallest) : Math.max(170, Math.min(tallest, room * 0.44));
+    const compactLayout = portraitPhone.matches;
+    if (compactLayout && left < 140) {
+      root.setAttribute("data-compact", "");
+      left = available();
+    }
+
+    // Let exceptionally short views scroll instead of clipping the keys or hiding any content.
+    let kh = Math.min(left, tallest);
+    if (compactLayout) kh = Math.max(100, kh);
+    else if (left < 140) kh = Math.max(170, Math.min(tallest, room * 0.44));
     root.style.setProperty("--kh", `${Math.round(kh)}px`);
     // Borrow empty space above the strip for touch, leaving the contact links reachable.
     const gap = bedEl.getBoundingClientRect().top - document.querySelector(".contact").getBoundingClientRect().bottom;
@@ -2026,10 +2066,16 @@ h1 em { display: block; margin-top: 0.12em; font-style: italic; color: var(--acc
   });
 
   let resizeTimer = 0;
-  addEventListener("resize", () => {
+  function scheduleLayout() {
     clearTimeout(resizeTimer);
     resizeTimer = setTimeout(layout, 120);
-  });
+  }
+  addEventListener("resize", scheduleLayout);
+  if (!hasSmallViewport && visual) {
+    visual.addEventListener("resize", () => {
+      if (Math.abs(visual.scale - 1) < 0.01) scheduleLayout();
+    });
+  }
 
   /* ---------- Header controls ---------- */
   const headerActions = document.querySelector(".header-actions");
