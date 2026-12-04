@@ -975,8 +975,31 @@ h1 em { display: block; margin-top: 0.12em; font-style: italic; color: var(--acc
   transform: rotate(45deg);
 }
 .piano-scroll-cue[data-direction="up"]::after { transform: rotate(225deg); }
+.piano-cue-notes {
+  position: absolute;
+  inset: 0;
+  display: none;
+  pointer-events: none;
+}
 @media (prefers-reduced-motion: no-preference) {
   .piano-scroll-cue::before { animation: piano-scroll-pulse 1.9s ease-out infinite; }
+  .piano-cue-notes { display: block; }
+  .piano-cue-notes .spark {
+    top: 18px;
+    bottom: auto;
+    left: calc(50% + var(--key-offset, 0px));
+    font-size: var(--note-size, 21px);
+    animation: piano-cue-note 3.8s cubic-bezier(0.22, 0.55, 0.4, 1) var(--note-delay) infinite both;
+  }
+}
+@keyframes piano-cue-note {
+  0% { transform: translate(-50%, -50%) scale(0.48); opacity: 0; }
+  10% { opacity: 1; }
+  37% { opacity: 0.9; }
+  62%, 100% {
+    transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) rotate(var(--rot)) scale(1.08);
+    opacity: 0;
+  }
 }
 @keyframes piano-scroll-pulse {
   0%, 100% {
@@ -1053,7 +1076,15 @@ body[data-piano-scroll-space]::after {
     <div class="sparks" id="sparks" aria-hidden="true"></div>
   </section>
 
-  <button class="piano-scroll-cue" id="pianoScrollCue" type="button" aria-label="Mergi la pian" aria-controls="bed" hidden></button>
+  <button class="piano-scroll-cue" id="pianoScrollCue" type="button" aria-label="Mergi la pian" aria-controls="bed" hidden>
+    <span class="piano-cue-notes" aria-hidden="true">
+      <span class="spark" style="--key-offset: -9px; --dx: -112px; --dy: -24px; --rot: -22deg; --note-delay: 180ms; --note-size: 24px;">♪</span>
+      <span class="spark" style="--key-offset: 3px; --dx: -32px; --dy: -102px; --rot: 12deg; --note-delay: 420ms;">♫</span>
+      <span class="spark" style="--key-offset: 12px; --dx: 16px; --dy: -66px; --rot: 22deg; --note-delay: 680ms; --note-size: 18px;">♩</span>
+      <span class="spark" style="--key-offset: -10px; --dx: -78px; --dy: 37px; --rot: -16deg; --note-delay: 2070ms; --note-size: 23px;">♬</span>
+      <span class="spark" style="--key-offset: 7px; --dx: 24px; --dy: 33px; --rot: 19deg; --note-delay: 2290ms; --note-size: 21px;">♪</span>
+    </span>
+  </button>
 
   <section class="keybed" id="bed" aria-label="Pian interactiv. Atinge clapele ca să cânți. Pe calculator poți cânta și cu tastele de la A la punct și virgulă.">
     <div class="felt">
