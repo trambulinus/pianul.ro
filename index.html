@@ -930,6 +930,73 @@ h1 em { display: block; margin-top: 0.12em; font-style: italic; color: var(--acc
 @keyframes keys-in { from { transform: translateY(-20px); } }
 @keyframes pulse { from { box-shadow: 0 0 0 0 var(--gold-glow); } to { box-shadow: 0 0 0 12px transparent; } }
 @keyframes take-in { from { transform: translateY(10px); opacity: 0; } }
+
+/* A scroll cue that floats over the page without taking up room. */
+.piano-scroll-cue {
+  position: fixed;
+  right: calc(10px + env(safe-area-inset-right, 0px) + var(--piano-cue-right, 0px));
+  bottom: calc(10px + env(safe-area-inset-bottom, 0px) + var(--piano-cue-bottom, 0px));
+  z-index: 6;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 7px;
+  min-width: 64px;
+  min-height: 54px;
+  padding: 3px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--gold-hi);
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.piano-scroll-cue::before {
+  content: "";
+  width: 56px;
+  height: 29px;
+  border: 1px solid var(--lacquer);
+  border-top: 4px solid var(--felt-hi);
+  border-radius: 4px;
+  background:
+    linear-gradient(90deg, transparent 7px, var(--ebony) 7px 13px, transparent 13px 18px,
+      var(--ebony) 18px 24px, transparent 24px 39px, var(--ebony) 39px 45px, transparent 45px)
+      top / 100% 64% no-repeat,
+    repeating-linear-gradient(90deg, var(--ivory) 0 10px, var(--ivory-edge) 10px 11px);
+  box-shadow: 0 2px 7px rgba(0, 0, 0, 0.44);
+}
+.piano-scroll-cue::after {
+  content: "";
+  width: 11px;
+  height: 11px;
+  border: solid currentColor;
+  border-width: 0 2px 2px 0;
+  filter: drop-shadow(0 0 1px var(--lacquer-deep)) drop-shadow(0 0 1px var(--lacquer-deep));
+  transform: rotate(45deg);
+}
+.piano-scroll-cue[data-direction="up"]::after { transform: rotate(225deg); }
+@media (prefers-reduced-motion: no-preference) {
+  .piano-scroll-cue::before { animation: piano-scroll-pulse 1.9s ease-out infinite; }
+}
+@keyframes piano-scroll-pulse {
+  0%, 100% {
+    transform: scale(1);
+    box-shadow: 0 2px 7px rgba(0, 0, 0, 0.44), 0 0 0 0 transparent, 0 0 0 transparent;
+  }
+  24% {
+    transform: scale(1.1);
+    box-shadow: 0 2px 7px rgba(0, 0, 0, 0.44), 0 0 0 3px var(--gold), 0 0 16px var(--pulse);
+  }
+  72% {
+    transform: scale(1);
+    box-shadow: 0 2px 7px rgba(0, 0, 0, 0.44), 0 0 0 11px transparent, 0 0 0 transparent;
+  }
+}
+body[data-piano-scroll-space]::after {
+  content: "";
+  flex: 0 0 var(--piano-scroll-space);
+  background: var(--lacquer);
+}
 </style>
 </head>
 <body>
@@ -985,6 +1052,8 @@ h1 em { display: block; margin-top: 0.12em; font-style: italic; color: var(--acc
     <div class="reflection" aria-hidden="true"><div class="reflection-keys" id="reflKeys"></div></div>
     <div class="sparks" id="sparks" aria-hidden="true"></div>
   </section>
+
+  <button class="piano-scroll-cue" id="pianoScrollCue" type="button" aria-label="Mergi la pian" aria-controls="bed" hidden></button>
 
   <section class="keybed" id="bed" aria-label="Pian interactiv. Atinge clapele ca să cânți. Pe calculator poți cânta și cu tastele de la A la punct și virgulă.">
     <div class="felt">
@@ -2168,6 +2237,101 @@ h1 em { display: block; margin-top: 0.12em; font-style: italic; color: var(--acc
   intro();
   // The display type arrives a moment later and changes how tall the text is.
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (!active.size) fit(); });
+})();
+</script>
+<script>
+(() => {
+  const cue = document.getElementById("pianoScrollCue");
+  const bed = document.getElementById("bed");
+  const keys = document.getElementById("keys");
+  const root = document.documentElement;
+  const visual = window.visualViewport;
+  const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
+
+  function viewportBounds() {
+    const offset = visual?.offsetTop ?? 0;
+    const height = visual?.height ?? root.clientHeight;
+    const padding = getComputedStyle(root);
+    return {
+      top: offset + parseFloat(padding.paddingTop),
+      bottom: offset + height - parseFloat(padding.paddingBottom),
+    };
+  }
+
+  function directionToKeyboard(keyboard, view) {
+    const above = view.top - keyboard.top;
+    const below = keyboard.bottom - view.bottom;
+    if (Math.max(above, below) <= 1) return "";
+    return above > below ? "up" : "down";
+  }
+
+  let frame = 0;
+  function updateCue() {
+    frame = 0;
+    const direction = directionToKeyboard(keys.getBoundingClientRect(), viewportBounds());
+    cue.hidden = !direction;
+    if (!direction) return;
+    cue.dataset.direction = direction;
+
+    // Keep the fixed button inside the visible part of a zoomed page.
+    const zoomed = visual && visual.scale > 1.01;
+    const right = zoomed ? Math.max(0, root.clientWidth - visual.offsetLeft - visual.width) : 0;
+    const bottom = zoomed ? Math.max(0, root.clientHeight - visual.offsetTop - visual.height) : 0;
+    cue.style.setProperty("--piano-cue-right", `${right}px`);
+    cue.style.setProperty("--piano-cue-bottom", `${bottom}px`);
+  }
+
+  function scheduleUpdate() {
+    if (!frame) frame = requestAnimationFrame(updateCue);
+  }
+
+  function updateLabel() {
+    cue.setAttribute("aria-label", root.lang === "en" ? "Go to the piano" : "Mergi la pian");
+  }
+
+  cue.addEventListener("click", () => {
+    const view = viewportBounds();
+    const piano = bed.getBoundingClientRect();
+    const keyboard = keys.getBoundingClientRect();
+    const direction = directionToKeyboard(keyboard, view);
+    if (!direction) return;
+    const available = view.bottom - view.top;
+    // Fit the whole keybed when possible, then prioritize the playable keys.
+    const target = piano.height <= available ? piano : keyboard;
+    let distance = direction === "up" ? target.top - view.top : target.bottom - view.bottom;
+    if (keyboard.height > available) {
+      // Start at the nearest edge when the keys are entirely outside a shorter viewport.
+      if (keyboard.top >= view.bottom) distance = keyboard.top - view.top;
+      if (keyboard.bottom <= view.top) distance = keyboard.bottom - view.bottom;
+    }
+    const delta = direction === "up" ? Math.floor(distance) : Math.ceil(distance);
+
+    // At the end of the page, the browser can stop scrolling before the safe area clears.
+    const scroll = document.scrollingElement;
+    const extra = delta - (scroll.scrollHeight - scroll.clientHeight - scroll.scrollTop);
+    if (extra > 1) {
+      document.body.style.setProperty("--piano-scroll-space", `${Math.ceil(extra)}px`);
+      document.body.setAttribute("data-piano-scroll-space", "");
+    }
+
+    bed.tabIndex = -1;
+    bed.focus({ preventScroll: true });
+    window.scrollBy({ top: delta, behavior: reducedMotion.matches ? "instant" : "smooth" });
+    scheduleUpdate();
+  });
+
+  const resizeObserver = new ResizeObserver(scheduleUpdate);
+  resizeObserver.observe(document.getElementById("top"));
+  resizeObserver.observe(bed);
+  resizeObserver.observe(document.body);
+  new MutationObserver(updateLabel).observe(root, { attributes: true, attributeFilter: ["lang"] });
+  addEventListener("pageshow", scheduleUpdate);
+  addEventListener("resize", scheduleUpdate);
+  addEventListener("scroll", scheduleUpdate, { passive: true });
+  visual?.addEventListener("resize", scheduleUpdate);
+  visual?.addEventListener("scroll", scheduleUpdate);
+  updateLabel();
+  updateCue();
 })();
 </script>
 </body>
