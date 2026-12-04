@@ -936,6 +936,7 @@ h1 em { display: block; margin-top: 0.12em; font-style: italic; color: var(--acc
   position: fixed;
   right: calc(10px + env(safe-area-inset-right, 0px) + var(--piano-cue-right, 0px));
   bottom: calc(10px + env(safe-area-inset-bottom, 0px) + var(--piano-cue-bottom, 0px));
+  transform: translateY(var(--piano-cue-shift, 0px));
   z-index: 6;
   display: grid;
   place-content: center;
@@ -2296,10 +2297,12 @@ body[data-piano-scroll-space]::after {
     return above > below ? "up" : "down";
   }
 
+  let cueShift = 0;
   let frame = 0;
   function updateCue() {
     frame = 0;
-    const direction = directionToKeyboard(keys.getBoundingClientRect(), viewportBounds());
+    const view = viewportBounds();
+    const direction = directionToKeyboard(keys.getBoundingClientRect(), view);
     cue.hidden = !direction;
     if (!direction) return;
     cue.dataset.direction = direction;
@@ -2310,6 +2313,19 @@ body[data-piano-scroll-space]::after {
     const bottom = zoomed ? Math.max(0, root.clientHeight - visual.offsetTop - visual.height) : 0;
     cue.style.setProperty("--piano-cue-right", `${right}px`);
     cue.style.setProperty("--piano-cue-bottom", `${bottom}px`);
+
+    // Keep the usual corner until the keybed, including its felt edge, approaches the cue.
+    const cueBox = cue.getBoundingClientRect();
+    const piano = bed.getBoundingClientRect();
+    const cornerTop = cueBox.top - cueShift;
+    const gap = 8;
+    const clearTop = direction === "up"
+      ? Math.max(cornerTop, piano.bottom + gap)
+      : Math.min(cornerTop, piano.top - cueBox.height - gap);
+    const lastTop = Math.max(view.top, view.bottom - cueBox.height);
+    const top = Math.min(lastTop, Math.max(view.top, clearTop));
+    cueShift = top - cornerTop;
+    cue.style.setProperty("--piano-cue-shift", `${cueShift}px`);
   }
 
   function scheduleUpdate() {
