@@ -2,7 +2,10 @@
     {
         "id": "synth-pack-testing",
         "title": "Synth Pack SS",
-        "description": "Hidden Synth Pack for testing downloads and integration with the app",
-        "productID": null
+        "description":
+            "Hidden Synth Pack for testing downloads and integration with the app",
+        "productID": null,
+        "downloadURL": "https://pianul.ro/auz/packs/synth-pack-testing.zip",
+        "imageURL": "https://pianul.ro/auz/images/synth-pack-testing.jpg"
     }
 ]
