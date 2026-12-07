@@ -4,6 +4,7 @@
         "title": "Synth Pack SS",
         "description":
             "Hidden Synth Pack for testing downloads and integration with the app",
+        "symbol": "synth",
         "productID": null,
         "downloadURL": "https://pianul.ro/auz/packs/synth-pack-testing.zip"
     }
