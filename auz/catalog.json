@@ -1,5 +1,13 @@
 [
     {
+        "id": "default-sound-pack",
+        "title": "Piano",
+        "description": "the default sound pack",
+        "symbol": "pianokeys",
+        "productID": null,
+        "downloadURL": "https://pianul.ro/auz/packs/default-sound-pack.zip"
+    },
+    {
         "id": "synth-pack-testing",
         "title": "Synth",
         "description":
