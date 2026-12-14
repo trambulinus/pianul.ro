@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pianul: Auz Muzical</title>
+<link rel="icon" href="icon.png">
+<script>
+const params = new URLSearchParams(location.search);
+function preference(key, choices) {
+  let value = params.get(key);
+  if (!choices.includes(value)) {
+    try { value = localStorage.getItem(key); } catch {}
+  }
+  return choices.includes(value) ? value : choices[0];
+}
+document.documentElement.dataset.theme = preference("theme", ["light", "dark"]);
+document.documentElement.lang = preference("lang", ["ro", "en"]);
+</script>
+<style>
+* { box-sizing: border-box; }
+:root { color-scheme: light; --paper: #faf9f6; --ink: #000; --subtle: #524f4b; --rim: #0003; --glass: #fff9; }
+:root[data-theme="dark"] { color-scheme: dark; --paper: #080808; --ink: #fff; --subtle: #bcbcbc; --rim: #fff3; --glass: #ffffff10; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 16px/1.5 "Instrument Sans", system-ui, sans-serif; }
+header, main { width: min(100% - 40px, 840px); margin-inline: auto; }
+header { display: flex; justify-content: space-between; align-items: center; padding: 14px 0; border-bottom: 1px solid var(--rim); }
+header a { padding-block: 8px; color: inherit; text-decoration: none; }
+header strong { font-weight: 580; }
+main { min-height: calc(100svh - 70px); display: grid; align-content: center; justify-items: center; text-align: center; padding: 24px 0 46px; }
+.stage { display: grid; place-items: center; width: min(82vw, 58svh, 440px); min-width: 154px; aspect-ratio: 1; }
+button { cursor: pointer; font: inherit; color: inherit; }
+#sun { width: 100%; padding: 0; border: 0; background: none; touch-action: pan-y pinch-zoom; user-select: none; }
+#sun svg { display: block; width: 100%; overflow: visible; pointer-events: none; }
+@media (hover: hover) and (pointer: fine) { #sun:hover svg { transform: scale(1.05); } }
+@media (prefers-reduced-motion: no-preference) { #sun svg { transition: transform 150ms ease; } }
+h1 { margin: 18px 0 4px; font: 500 clamp(26px, 4vw, 38px)/1.12 Georgia, serif; letter-spacing: -.025em; }
+#prompt { max-width: 35ch; margin: 8px 0 0; color: var(--subtle); }
+.answers, .replays { display: flex; justify-content: center; align-items: center; flex-wrap: wrap; gap: 12px; }
+.answers button, .replays button { background: linear-gradient(160deg, var(--glass), transparent);
+  border: 1px solid var(--rim); box-shadow: inset 0 1px 1px #ffffff38;
+  -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
+.answers button { border: 3px solid currentColor; border-radius: 50%; width: clamp(62px, 21vw, 96px);
+  aspect-ratio: 1; font-size: clamp(28px, 8vw, 48px); line-height: 1; }
+.replays { margin-top: 20px; gap: 8px; }
+.replays button { border-radius: 24px; padding: 8px 15px; min-height: 44px; }
+button:hover { border-color: currentColor; }
+:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
+[hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<header><a id="back" href="../index.html#auz">← pianul.ro</a><strong id="name">Auz Muzical</strong></header>
+<main>
+  <div class="stage">
+    <button id="sun" aria-label="Ascultă fraza"><svg viewBox="-1 -1 2 2" aria-hidden="true"><path fill="currentColor"></path></svg></button>
+    <div class="answers" id="answers" role="group" aria-labelledby="heading" hidden>
+      <button id="first">1</button><button id="second">2</button>
+    </div>
+  </div>
+  <h1 id="heading">Ascultă fraza.</h1>
+  <p id="prompt" aria-live="polite"></p>
+  <div class="replays" id="replays" hidden>
+    <button id="rephrase"></button><button id="repeat"></button>
+  </div>
+  <audio id="audio" preload="none"></audio>
+</main>
+<script src="levels.js"></script>
+<script src="shape.js"></script>
+<script src="exercise.js"></script>
+</body>
+</html>
