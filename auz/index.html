@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="downloads.css">
 <title>Pianul: Auz Muzical</title>
 <link rel="icon" href="icon.png">
 <script>
@@ -27,6 +28,7 @@ header { display: flex; justify-content: space-between; align-items: center; pad
 header a { padding-block: 8px; color: inherit; text-decoration: none; }
 header strong { font-weight: 580; }
 main { min-height: calc(100svh - 70px); display: grid; align-content: center; justify-items: center; text-align: center; padding: 24px 0 46px; }
+.auz-platforms { justify-content: center; }
 .stage { display: grid; place-items: center; width: min(82vw, 58svh, 440px); min-width: 154px; aspect-ratio: 1; }
 button { cursor: pointer; font: inherit; color: inherit; }
 #sun { width: 100%; padding: 0; border: 0; background: none; touch-action: pan-y pinch-zoom; user-select: none; }
@@ -63,6 +65,19 @@ button:hover { border-color: currentColor; }
     <button id="rephrase"></button><button id="repeat"></button>
   </div>
   <audio id="audio" preload="none"></audio>
+  <div class="auz-downloads" role="group" aria-labelledby="auzAvailability">
+    <span class="auz-availability" id="auzAvailability">În curând</span>
+    <div class="auz-platforms">
+      <div class="auz-family">
+        <a id="download-ios" role="link" aria-disabled="true"><img src="apple.svg" width="14" height="14" alt="">iOS</a>
+        <a id="download-watchos" role="link" aria-disabled="true">watchOS</a>
+      </div>
+      <div class="auz-family">
+        <a id="download-android" role="link" aria-disabled="true"><img src="android.svg" width="16" height="16" alt="">Android</a>
+        <a id="download-wearos" role="link" aria-disabled="true">Wear OS</a>
+      </div>
+    </div>
+  </div>
 </main>
 <script src="levels.js"></script>
 <script src="shape.js"></script>

@@ -22,6 +22,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230f0e12'/%3E%3Crect x='5' y='6' width='6' height='20' rx='1.5' fill='%23f8f3e8'/%3E%3Crect x='13' y='6' width='6' height='20' rx='1.5' fill='%23f8f3e8'/%3E%3Crect x='21' y='6' width='6' height='20' rx='1.5' fill='%23f8f3e8'/%3E%3Crect x='9' y='6' width='4' height='12' rx='1' fill='%230f0e12'/%3E%3Crect x='19' y='6' width='4' height='12' rx='1' fill='%230f0e12'/%3E%3C/svg%3E">
 <style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}</style>
 <link rel="license" href="audio/CREDITS.txt" title="Piano recordings">
+<link rel="stylesheet" href="auz/downloads.css">
 <title>Lecții de pian cu Vlad</title>
 <script>
 /* The finish is light unless the visitor picked dark with the switch (remembered on their phone).
@@ -1148,6 +1149,19 @@ body[data-piano-scroll-space]::after {
     <h2 id="auzTitle">Antrenează-ți auzul.</h2>
     <p id="auzCopy">La lecții, cântăm și inventăm fraze muzicale împreună. Apoi îți poți antrena auzul chiar cu ele, oriunde ai fi.</p>
     <p class="auz-hint" id="auzHint">Apasă pe stea și încearcă o frază.</p>
+    <div class="auz-downloads" role="group" aria-labelledby="auzAvailability">
+      <span class="auz-availability" id="auzAvailability">În curând</span>
+      <div class="auz-platforms">
+        <div class="auz-family">
+          <a id="download-ios" role="link" aria-disabled="true"><img src="auz/apple.svg" width="14" height="14" alt="">iOS</a>
+          <a id="download-watchos" role="link" aria-disabled="true">watchOS</a>
+        </div>
+        <div class="auz-family">
+          <a id="download-android" role="link" aria-disabled="true"><img src="auz/android.svg" width="16" height="16" alt="">Android</a>
+          <a id="download-wearos" role="link" aria-disabled="true">Wear OS</a>
+        </div>
+      </div>
+    </div>
     </div>
   </div>
 </section>
@@ -1168,6 +1182,7 @@ body[data-piano-scroll-space]::after {
       auzJump: "Descoperă aplicația de antrenament auditiv", auzTitle: "Antrenează-ți auzul.",
       auzCopy: "La lecții, cântăm și inventăm fraze muzicale împreună. Apoi îți poți antrena auzul chiar cu ele, oriunde ai fi.",
       auzHint: "Apasă pe stea și încearcă o frază.",
+      auzAvailability: "În curând",
       auzBrand: "Auz Muzical", auzAction: "Deschide Pianul: Auz Muzical",
       what: "Lecții de pian",
       where: "București",
@@ -1200,6 +1215,7 @@ body[data-piano-scroll-space]::after {
       auzJump: "Discover the ear training app", auzTitle: "Train your ear.",
       auzCopy: "In our lessons, we play and invent musical phrases together. Then you can train your ear with those very phrases, wherever you are.",
       auzHint: "Tap the star to try a phrase.",
+      auzAvailability: "Coming soon",
       auzBrand: "Ear Training", auzAction: "Open Pianul: Ear Training",
       what: "Piano lessons",
       where: "Bucharest",
@@ -1273,7 +1289,7 @@ body[data-piano-scroll-space]::after {
     $("headline").innerHTML = w.headline;
     $("auzJump").title = w.auzJump;
     $("auzJump").setAttribute("aria-label", w.auzJump);
-    for (const id of ["auzTitle", "auzCopy", "auzBrand", "auzHint"]) $(id).textContent = w[id];
+    for (const id of ["auzTitle", "auzCopy", "auzBrand", "auzHint", "auzAvailability"]) $(id).textContent = w[id];
     $("auzTry").setAttribute("aria-label", w.auzAction);
     $("auzTry").title = w.auzAction;
     updateExerciseLink();

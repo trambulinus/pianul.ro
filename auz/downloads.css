@@ -1,0 +1,38 @@
+.auz-downloads {
+  margin-top: 18px;
+  max-width: 100%;
+  color: var(--muted, var(--subtle));
+}
+.auz-availability {
+  display: block;
+  font-size: 12px;
+  line-height: 1.4;
+}
+.auz-platforms, .auz-family, .auz-family a {
+  display: flex;
+  align-items: center;
+}
+.auz-platforms {
+  flex-wrap: wrap;
+  gap: 4px 18px;
+  margin-top: 3px;
+}
+.auz-family { gap: 7px; }
+.auz-family a {
+  gap: 5px;
+  min-height: 26px;
+  color: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.2;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.auz-family img { opacity: .7; }
+:root[data-theme="dark"] .auz-family img { filter: invert(1); }
+.auz-family a + a::before {
+  content: "";
+  height: 10px;
+  border-inline-start: 1px solid var(--fill-line, var(--rim));
+  margin-inline-end: 2px;
+}
