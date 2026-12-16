@@ -10,15 +10,21 @@
 //FIXED: Follow the site's language and appearance, including links from Stats.
 const root = document.documentElement;
 const params = new URLSearchParams(location.search);
-function preference(key, choices) {
+function preference(key, choices, device) {
   let value = params.get(key)?.toLowerCase();
   if (!choices.includes(value)) {
     try { value = localStorage.getItem(key); } catch {}
   }
-  return choices.includes(value) ? value : choices[0];
+  return choices.includes(value) ? value : device;
 }
-root.lang = preference("lang", ["ro", "en"]);
-root.dataset.theme = preference("theme", ["light", "dark"]);
+//CLAUDE: When neither the address (?lang=, &theme=) nor a choice saved on
+//CLAUDE: pianul.ro says, follow the device, like the app does: Romanian
+//CLAUDE: devices read Romanian, every other language English; dark mode
+//CLAUDE: reads dark. Before, these fell back to Romanian and light.
+root.lang = preference("lang", ["ro", "en"],
+  /^ro\b/i.test(navigator.language || "") ? "ro" : "en");
+root.dataset.theme = preference("theme", ["light", "dark"],
+  matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
 const english = root.lang === "en";
 if (english) document.title = "Privacy Policy · Ear Training";
 </script>

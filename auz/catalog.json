@@ -2,18 +2,17 @@
     {
         "id": "default-sound-pack",
         "title": "Piano",
-        "description": "the default sound pack",
+        "description": "Phrases played and recorded on a real piano.",
         "symbol": "pianokeys",
         "productID": null,
         "downloadURL": "https://pianul.ro/auz/packs/default-sound-pack.zip"
     },
     {
-        "id": "synth-pack-testing",
+        "id": "synth-pack-1",
         "title": "Synth",
-        "description":
-            "Hidden Synth Pack for testing downloads and integration with the app. TODEL FRO~M HERE TILL END Longer test continuation this is a test attempting to fix scrolling in the navigationLink",
+        "description": "New phrases. This time played on the synthesizer.",
         "symbol": "synth",
         "productID": null,
-        "downloadURL": "https://pianul.ro/auz/soundpacks/synth-pack-testing.zip"
+        "downloadURL": "https://pianul.ro/auz/soundpacks/synth-pack-1.zip"
     }
 ]

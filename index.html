@@ -1162,8 +1162,6 @@ body[data-piano-scroll-space]::after {
         </div>
       </div>
     </div>
-    <!-- //FIXED: Link to the policy below the app downloads. -->
-    <a class="auz-privacy" id="auzPrivacy" href="auz/privacy/index.html">Confidențialitate</a>
     </div>
   </div>
 </section>
@@ -1282,9 +1280,6 @@ body[data-piano-scroll-space]::after {
   function updateExerciseLink() {
     const route = location.protocol === "file:" ? "auz/index.html" : "auz/";
     $("auzTry").href = route + "?lang=" + lang + "&theme=" + root.dataset.theme;
-    //FIXED: Open the policy in the current language and theme.
-    $("auzPrivacy").textContent = lang === "en" ? "Privacy Policy" : "Confidențialitate";
-    $("auzPrivacy").href = (location.protocol === "file:" ? "auz/privacy/index.html" : "auz/privacy/") + "?lang=" + lang + "&theme=" + root.dataset.theme;
   }
   new MutationObserver(updateExerciseLink).observe(root, { attributes: true, attributeFilter: ["data-theme"] });
   function applyLang() {
@@ -2341,9 +2336,23 @@ body[data-piano-scroll-space]::after {
     if (event.key === "Escape") headerActions.removeAttribute("data-touch-open");
   });
 
+  //CLAUDE: The address's ?lang= and ?theme= win over the saved choice when the
+  //CLAUDE: page loads (pianul.com sends everyone to ?lang=en). So when a button
+  //CLAUDE: changes one that the address names, change it in the address too,
+  //CLAUDE: without reloading, and a refresh or the back button keeps the choice.
+  function matchAddress(key, value) {
+    try {
+      const url = new URL(location.href);
+      if (!url.searchParams.has(key)) return;
+      url.searchParams.set(key, value);
+      history.replaceState(history.state, "", url);
+    } catch (err) { /* the address can't change here: the saved choice still applies */ }
+  }
+
   $("lang").addEventListener("click", () => {
     lang = lang === "ro" ? "en" : "ro";
     try { localStorage.setItem("lang", lang); } catch (err) { /* storage is off: the choice lasts for this visit */ }
+    matchAddress("lang", lang); //CLAUDE
     applyLang();
     if (!active.size) fit(); // a line may break differently in the other language
   });
@@ -2352,6 +2361,7 @@ body[data-piano-scroll-space]::after {
     const next = root.dataset.theme === "light" ? "dark" : "light";
     window.setTheme(next);
     try { localStorage.setItem("theme", next); } catch (err) { /* storage is off: the choice lasts for this visit */ }
+    matchAddress("theme", next); //CLAUDE
     if (!active.size) fit(); // the two finishes space the text differently
   });
 
