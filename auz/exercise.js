@@ -12,6 +12,9 @@ byId("second").setAttribute("aria-label", say("Treapta 2", "Degree 2"));
 byId("rephrase").textContent = say("Reascultă fraza", "Replay phrase");
 byId("repeat").textContent = say("Reascultă nota", "Replay note");
 byId("auzAvailability").textContent = say("În curând", "Coming soon");
+//FIXED: Open the policy in the exercise's language and theme.
+byId("auzPrivacy").textContent = say("Confidențialitate", "Privacy Policy");
+byId("auzPrivacy").href = (location.protocol === "file:" ? "privacy/index.html" : "privacy/") + "?lang=" + root.lang + "&theme=" + root.dataset.theme;
 
 let degree, phase = "ready", track = "phrase", attempt = 0;
 const listening = () => ["phrase", "note", "resolution"].includes(phase);

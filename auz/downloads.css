@@ -36,3 +36,5 @@
   border-inline-start: 1px solid var(--fill-line, var(--rim));
   margin-inline-end: 2px;
 }
+/* //FIXED: Match the download links on both pages. */
+.auz-privacy { display: inline-block; padding-block: 8px; color: var(--muted, var(--subtle)); font-size: 13px; text-underline-offset: .2em; }

@@ -1162,6 +1162,8 @@ body[data-piano-scroll-space]::after {
         </div>
       </div>
     </div>
+    <!-- //FIXED: Link to the policy below the app downloads. -->
+    <a class="auz-privacy" id="auzPrivacy" href="auz/privacy/index.html">Confidențialitate</a>
     </div>
   </div>
 </section>
@@ -1280,6 +1282,9 @@ body[data-piano-scroll-space]::after {
   function updateExerciseLink() {
     const route = location.protocol === "file:" ? "auz/index.html" : "auz/";
     $("auzTry").href = route + "?lang=" + lang + "&theme=" + root.dataset.theme;
+    //FIXED: Open the policy in the current language and theme.
+    $("auzPrivacy").textContent = lang === "en" ? "Privacy Policy" : "Confidențialitate";
+    $("auzPrivacy").href = (location.protocol === "file:" ? "auz/privacy/index.html" : "auz/privacy/") + "?lang=" + lang + "&theme=" + root.dataset.theme;
   }
   new MutationObserver(updateExerciseLink).observe(root, { attributes: true, attributeFilter: ["data-theme"] });
   function applyLang() {
